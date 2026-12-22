@@ -116,7 +116,8 @@ export function renderResults(target, data, view, actions) {
 export function renderNotes(target, data, notes) {
   target.replaceChildren(
     el("h2", {}, T.notesTitle),
-    el("p", {}, `${T.sourceLine(data.sourceDate, data.retrieved)} `, el("a", { href: data.sourceUrl }, T.sourceLink)),
+    el("p", {}, T.sourcesLine(data.retrieved)),
+    el("ul", {}, ...data.sources.map((s) => el("li", {}, el("a", { href: s.url }, s.name), T.sourceDate(s.date), s.addAcrossYears ? "" : T.yearlyLevels))),
     el("ul", {}, ...T.rules.map((r) => el("li", {}, r))));
   if (!notes.length) return;
   const details = el("details", {}, el("summary", {}, T.issuesTitle(notes.length)));

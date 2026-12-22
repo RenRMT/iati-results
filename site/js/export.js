@@ -3,6 +3,7 @@ import { T } from "./texts.js";
 import { workbook } from "./xlsx.js";
 
 const NOTE_PARTIAL = (n) => `${n} more project(s) not added up; see the rows per project`;
+const NOTE_ACROSS = (n) => `${n} project(s) left out of the total and target: not suitable for adding up, or several yearly levels`;
 const NOTE_SEPARATE = "Not suitable for adding up; shown per project";
 
 /** One row per year, indicator and disaggregation, plus total and target rows when comparing. */
@@ -17,7 +18,7 @@ export function tidyRows(view) {
         const summable = row.separate.length < row.series.length;
         if (summable) {
           const line = (kind, year, c) => add(kind, year, "", "", c.value, c.projects,
-            [c.value === null ? T.notReported : "", c.separate ? NOTE_PARTIAL(c.separate) : ""].filter(Boolean).join("; "));
+            [c.value === null ? T.notReported : "", c.separate ? (kind === "Result" ? NOTE_PARTIAL : NOTE_ACROSS)(c.separate) : ""].filter(Boolean).join("; "));
           row.years.forEach((c, n) => line("Result", view.years[n], c));
           if (view.mode === "upto") {
             line("Total", `up to ${view.year}`, row.total);
@@ -50,7 +51,11 @@ export function overviewRows(view) {
           project, ...f.years.map((c) => c.value ?? (c.values?.length ? c.values.join("; ") : null)),
           ...(upto ? [f.total.value, f.target.value, f.percent] : []), projects, note]);
         const separate = row.separate.length;
-        if (separate < row.series.length) add("", row, row.projects, separate ? NOTE_PARTIAL(separate) : "");
+        if (separate < row.series.length) {
+          const across = upto ? Math.max(row.total.separate, row.target.separate) : 0;
+          add("", row, row.projects, [separate ? NOTE_PARTIAL(separate) : "",
+            across ? NOTE_ACROSS(across) : ""].filter(Boolean).join("; "));
+        }
         for (const s of row.separate) add(s.activity.title, s, 1, NOTE_SEPARATE);
       }
     }

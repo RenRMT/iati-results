@@ -14,6 +14,16 @@ export function canSum(data, series) {
     (series.sum || !data.respectAggregationStatus);
 }
 
+/**
+ * Some sources report yearly levels (such as jobs in that year) or repeat earlier figures.
+ * Several figures of one project may then not be added up into a total across years.
+ */
+function canTotal(data, series, inScope) {
+  if (data.sources[data.activities[series.a].source].addAcrossYears) return true;
+  return [P.actual, P.target].every((field) =>
+    series.periods.filter((p) => inScope(p) && p[field] !== null).length <= 1);
+}
+
 /** selection: { programme: id|"", projects: Set of activity ids|null, level: ""|"1".. } */
 export function selectSeries(data, selection) {
   return data.series.filter((s) => {
@@ -40,14 +50,14 @@ export function defaultYear(years, today = new Date()) {
 }
 
 /** One figure. value null means not reported; separate counts projects left out of the sum. */
-function cell(data, seriesList, inScope, field) {
+function cell(data, seriesList, inScope, field, acrossYears = false) {
   const summed = [];
   const summedProjects = new Set();
   const separateProjects = new Set();
   for (const s of seriesList) {
     const values = s.periods.filter((p) => inScope(p) && p[field] !== null).map((p) => p[field]);
     if (!values.length) continue;
-    if (canSum(data, s)) {
+    if (canSum(data, s) && (!acrossYears || canTotal(data, s, inScope))) {
       summed.push(...values);
       summedProjects.add(s.a);
     } else {
@@ -61,8 +71,8 @@ function figures(data, seriesList, years) {
   const upTo = (p) => p[P.year] !== null && years.includes(p[P.year]);
   const result = {
     years: years.map((y) => cell(data, seriesList, (p) => p[P.year] === y, P.actual)),
-    total: cell(data, seriesList, upTo, P.actual),
-    target: cell(data, seriesList, upTo, P.target),
+    total: cell(data, seriesList, upTo, P.actual, true),
+    target: cell(data, seriesList, upTo, P.target, true),
   };
   result.percent = result.target.value > 0 && result.total.value !== null
     ? round((result.total.value / result.target.value) * 100) : null;

@@ -139,8 +139,7 @@ function about() {
     [T.projects, state.projects ? [...state.projects].join(", ") : $("picked").textContent],
     [T.view, (state.mode === "year" ? T.headingYear : T.headingUpto)(state.year)],
     [T.level, state.level ? T.levels[state.level] : T.allLevels],
-    ["Source", data.sourceUrl],
-    ["Source date", data.sourceDate],
+    ...data.sources.map((s) => ["Source", `${s.name}: ${s.url}${T.sourceDate(s.date)}${s.addAcrossYears ? "" : T.yearlyLevels}`]),
     ["Page", location.href],
     ["Target", T.targetNote],
   ];

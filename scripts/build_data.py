@@ -1,8 +1,8 @@
 """Convert an organisation's IATI activity file into the JSON used by the site.
 
 Usage:
-  python scripts/build_data.py                 download the source in config.json
-  python scripts/build_data.py --input x.xml   use a local file instead
+  python scripts/build_data.py                       download the sources in config.json
+  python scripts/build_data.py --input a.xml b.xml   use local files, in the same order
 """
 import argparse
 import datetime as dt
@@ -117,14 +117,26 @@ def values_by_dimension(period, tag, language):
     return groups
 
 
-def convert(root, config, today):
+def parse(xml):
+    root = ET.fromstring(xml)
     if root.tag != "iati-activities":
         raise ValueError(f"Not an IATI activity file: root element is <{root.tag}>")
+    return root
+
+
+def convert(roots, config, today):
+    """Combine the files in config["sources"]. The first file that has an activity wins."""
     language = config.get("language", "en").lower()
     splitter = TitleSplitter(config.get("disaggregation", {}))
-    activities = {}
-    for activity in root.findall("iati-activity"):
-        activities.setdefault(clean(activity.findtext("iati-identifier")), activity)
+    activities, source_of, sources = {}, {}, []
+    for n, (root, source) in enumerate(zip(roots, config["sources"], strict=True)):
+        elements = root.findall("iati-activity")
+        for activity in elements:
+            activity_id = clean(activity.findtext("iati-identifier"))
+            activities.setdefault(activity_id, activity)
+            source_of.setdefault(activity_id, n)
+        sources.append({"name": source["name"], "url": source["url"], "activities": len(elements),
+                        "addAcrossYears": source.get("addAcrossYears", True)})
     programmes_of = programme_ids(activities, config.get("programmeHierarchy"))
     max_year = today.year + config.get("maxYearsAhead", 10)
 
@@ -136,7 +148,7 @@ def convert(root, config, today):
         if not results:
             continue
         a = len(out_activities)
-        out_activities.append({"id": activity_id,
+        out_activities.append({"id": activity_id, "source": source_of[activity_id],
                                "title": narrative(activity.find("title"), language) or activity_id,
                                "programmes": programmes_of[activity_id] or [NO_PROGRAMME]})
 
@@ -215,7 +227,7 @@ def convert(root, config, today):
 
     data = {
         "organisation": config["organisation"],
-        "sourceUrl": config["sourceUrl"],
+        "sources": sources,
         "respectAggregationStatus": config.get("respectAggregationStatus", True),
         "stats": {"activities": len(activities), "programmes": len(all_programmes),
                   "indicators": stats["indicators"], "periods": stats["periods"],
@@ -224,19 +236,24 @@ def convert(root, config, today):
         "indicators": indicators, "series": series, "notes": notes,
     }
     content = json.dumps(data, sort_keys=True, ensure_ascii=False).encode("utf-8")
-    head = {"sourceDate": (root.get("generated-datetime") or "")[:10],
-            "retrieved": today.isoformat(),
+    # Dates stay out of the hash, so that an unchanged file does not count as a change.
+    for source, root in zip(sources, roots):
+        source["date"] = (root.get("generated-datetime") or "")[:10]
+    head = {"retrieved": today.isoformat(),
             "contentHash": hashlib.sha256(content).hexdigest()}
     return head | data, splitter.unknown
 
 
 def check_size(new, old):
-    """Refuse a file that lost more than half of its activities."""
-    if new["stats"]["activities"] == 0:
-        raise ValueError("The source contains no activities")
-    if old and new["stats"]["activities"] * 2 < old["stats"]["activities"]:
-        raise ValueError(f"Activities dropped from {old['stats']['activities']} to "
-                         f"{new['stats']['activities']}; keeping the previous data")
+    """Refuse a source that is empty or lost more than half of its activities."""
+    before = {s["url"]: s["activities"] for s in (old or {}).get("sources", [])}
+    for source in new["sources"]:
+        count, previous = source["activities"], before.get(source["url"], 0)
+        if count == 0:
+            raise ValueError(f"{source['name']} contains no activities")
+        if count * 2 < previous:
+            raise ValueError(f"{source['name']} dropped from {previous} to {count} activities; "
+                             "keeping the previous data")
 
 
 def dump(data):
@@ -257,17 +274,29 @@ def download(url):
         return response.read()
 
 
+def load(source):
+    """Download and parse a source, or use its stored copy when that fails."""
+    try:
+        return parse(download(source["url"]))
+    except (OSError, ET.ParseError, ValueError) as error:
+        if not source.get("fallback"):
+            raise
+        print(f"WARNING: {source['name']}: {error}. Using {source['fallback']} instead.")
+        return parse((ROOT / source["fallback"]).read_bytes())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", type=Path, default=ROOT / "config.json")
-    parser.add_argument("--input", type=Path, help="local XML file, instead of downloading")
+    parser.add_argument("--input", type=Path, nargs="+", help="local XML files, instead of downloading")
     parser.add_argument("--output", type=Path, default=ROOT / "site/data/results.json")
     args = parser.parse_args()
 
     config = json.loads(args.config.read_text(encoding="utf-8"))
     try:
-        xml = args.input.read_bytes() if args.input else download(config["sourceUrl"])
-        data, unknown = convert(ET.fromstring(xml), config, dt.date.today())
+        roots = ([parse(path.read_bytes()) for path in args.input] if args.input
+                 else [load(source) for source in config["sources"]])
+        data, unknown = convert(roots, config, dt.date.today())
         old = json.loads(args.output.read_text(encoding="utf-8")) if args.output.exists() else None
         check_size(data, old)
     except (OSError, ET.ParseError, ValueError) as error:
@@ -278,6 +307,8 @@ def main():
     temporary.write_text(dump(data), encoding="utf-8", newline="\n")
     temporary.replace(args.output)
     print(json.dumps(data["stats"]))
+    for source in data["sources"]:
+        print(f"{source['name']}: {source['activities']} activities, dated {source['date'] or 'unknown'}")
     print("Data notes:", dict(Counter(n["kind"] for n in data["notes"])))
     print("Changed:", not old or old.get("contentHash") != data["contentHash"])
     for suffix, n in unknown.most_common():

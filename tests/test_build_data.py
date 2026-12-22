@@ -1,4 +1,6 @@
+import contextlib
 import datetime as dt
+import io
 import json
 import sys
 import unittest
@@ -10,13 +12,14 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import build_data as b  # noqa: E402
 
 CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+CONFIG["sources"] = [{"name": "One", "url": "http://one"}]
 FIXTURE = ROOT / "tests/fixtures/small.xml"
 
 
 class Conversion(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data, cls.unknown = b.convert(ET.parse(FIXTURE).getroot(), CONFIG, dt.date(2026, 1, 3))
+        cls.data, cls.unknown = b.convert([ET.parse(FIXTURE).getroot()], CONFIG, dt.date(2026, 1, 3))
 
     def activity(self, activity_id):
         return next(a for a in self.data["activities"] if a["id"] == activity_id)
@@ -39,7 +42,7 @@ class Conversion(unittest.TestCase):
         self.assertIn(b.NO_PROGRAMME, programmes)
 
     def test_programmes_without_hierarchy_rule(self):
-        data, _ = b.convert(ET.parse(FIXTURE).getroot(), CONFIG | {"programmeHierarchy": None}, dt.date(2026, 1, 3))
+        data, _ = b.convert([ET.parse(FIXTURE).getroot()], CONFIG | {"programmeHierarchy": None}, dt.date(2026, 1, 3))
         sub = next(a for a in data["activities"] if a["id"] == "SUB")
         self.assertEqual(sub["programmes"], ["PROG", "PROG2"])
 
@@ -86,16 +89,43 @@ class Conversion(unittest.TestCase):
 class Safety(unittest.TestCase):
     def test_wrong_file(self):
         with self.assertRaises(ValueError):
-            b.convert(ET.fromstring("<html/>"), CONFIG, dt.date(2026, 1, 3))
+            b.parse("<html/>")
 
     def test_size(self):
-        size = lambda n: {"stats": {"activities": n}}
+        size = lambda n: {"sources": [{"name": "One", "url": "u", "activities": n}]}
         b.check_size(size(50), size(100))
         b.check_size(size(1), None)
+        b.check_size(size(1), {"stats": {}})
         with self.assertRaises(ValueError):
             b.check_size(size(49), size(100))
         with self.assertRaises(ValueError):
             b.check_size(size(0), None)
+
+
+class SeveralSources(unittest.TestCase):
+    def test_first_source_wins_and_parents_are_found_across_files(self):
+        activity = ('<iati-activity hierarchy="{h}"><iati-identifier>{i}</iati-identifier>'
+                    '<title><narrative>{t}</narrative></title>{extra}</iati-activity>')
+        result = ('<related-activity type="1" ref="TOP"/><result type="1"><indicator measure="1"><title><narrative>'
+                  'N</narrative></title><period><period-end iso-date="2020-12-31"/><actual value="1"/></period>'
+                  '</indicator></result>')
+        file = lambda *items: ET.fromstring("<iati-activities>" + "".join(items) + "</iati-activities>")
+        one = file(activity.format(h=2, i="A", t="new", extra=result))
+        two = file(activity.format(h=1, i="A", t="old", extra=result),
+                   activity.format(h=2, i="B", t="b", extra=result), activity.format(h=1, i="TOP", t="Top", extra=""))
+        config = CONFIG | {"sources": [{"name": "1", "url": "1"}, {"name": "2", "url": "2", "addAcrossYears": False}]}
+        data, _ = b.convert([one, two], config, dt.date(2026, 1, 3))
+        self.assertEqual([(a["title"], a["source"], a["programmes"]) for a in data["activities"]],
+                         [("new", 0, ["TOP"]), ("b", 1, ["TOP"])])
+        self.assertEqual([s["addAcrossYears"] for s in data["sources"]], [True, False])
+
+    def test_fallback(self):
+        source = {"name": "x", "url": (ROOT / "missing.xml").as_uri(), "fallback": "tests/fixtures/small.xml"}
+        with contextlib.redirect_stdout(io.StringIO()) as log:
+            self.assertEqual(b.load(source).tag, "iati-activities")
+        self.assertIn("WARNING", log.getvalue())
+        with self.assertRaises(OSError):
+            b.load({"name": "x", "url": source["url"]})
 
 
 if __name__ == "__main__":

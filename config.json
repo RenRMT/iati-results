@@ -1,6 +1,18 @@
 {
   "organisation": "Netherlands Enterprise Agency (RVO)",
-  "sourceUrl": "https://projects.rvo.nl/opendata/iati.xml",
+  "sources": [
+    {
+      "name": "RVO projects",
+      "url": "https://projects.rvo.nl/opendata/iati.xml",
+      "addAcrossYears": true
+    },
+    {
+      "name": "CBI and Responsible Business Conduct",
+      "url": "https://aidstream.s3.us-west-2.amazonaws.com/xml/rvo-activities.xml",
+      "addAcrossYears": false,
+      "fallback": "sources/rvo-cbi.xml"
+    }
+  ],
   "language": "en",
   "programmeHierarchy": "1",
   "respectAggregationStatus": true,
@@ -21,6 +33,7 @@
       "Youth (under 35 years)": ["youth (under 35 years)"],
       "Youth (18-35 years)": ["youth (18-35 years)"],
       "Youth (15-24 years)": ["youth (15-24 years)"],
+      "Youth (<25 years)": ["youth (<25 years)"],
       "Local young entrepreneurs (under 35 years)": ["local young entrepreneurs (under 35 years)"]
     },
     "Origin": {
@@ -28,7 +41,7 @@
       "Dutch": ["dutch"],
       "Local companies": ["local companies"],
       "Dutch companies": ["dutch companies", "dutch company"],
-      "Non-Dutch companies": ["non-dutch company", "non - dutch company"],
+      "Non-Dutch companies": ["non-dutch company", "non - dutch company", "non-dutch companies"],
       "Beninese companies": ["beninese companies"],
       "Other companies": ["other companies"]
     },

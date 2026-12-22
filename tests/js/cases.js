@@ -12,10 +12,11 @@ const period = (year, actual, target = null, comment = "") => [`${year}-01-01`, 
 const series = (a, i, type, value, periods, sum = true) => ({ a, i, type, value, sum, periods });
 const data = {
   respectAggregationStatus: true,
+  sources: [{ addAcrossYears: true }, { addAcrossYears: false }],
   activities: [
-    { id: "A", title: "Alpha", programmes: ["X", "Y"] },
-    { id: "B", title: "Beta", programmes: ["X"] },
-    { id: "C", title: "Gamma", programmes: ["Y"] },
+    { id: "A", source: 0, title: "Alpha", programmes: ["X", "Y"] },
+    { id: "B", source: 0, title: "Beta", programmes: ["X"] },
+    { id: "C", source: 0, title: "Gamma", programmes: ["Y"] },
   ],
   indicators: [
     { level: "1", title: "Trained", measure: "1" },
@@ -53,6 +54,22 @@ export const cases = [
     equal(view.years, [2022, 2023]);
     equal(r.years.map((c) => c.value), [15, 0.3]);
     equal([r.total.value, r.target.value, r.percent], [15.3, 120, 12.75]);
+  }],
+  ["yearly levels are added across projects, but not across years", () => {
+    const levels = {
+      ...data,
+      activities: [data.activities[0], { ...data.activities[1], source: 1 }, { ...data.activities[2], source: 1 }],
+      series: [
+        series(0, 0, "Total", "Total", [period(2022, 1, 1), period(2023, 2)]),
+        series(1, 0, "Total", "Total", [period(2022, 100, 50), period(2023, 90)]),
+        series(2, 0, "Total", "Total", [period(2023, 10, 20)]),
+      ],
+    };
+    const r = row(overview(levels, pick()), "Trained", "Total");
+    equal(r.years.map((c) => c.value), [101, 102]);
+    equal(r.total, { value: 13, projects: 2, separate: 1 });
+    equal(r.target, { value: 21, projects: 2, separate: 1 });
+    equal(row(overview(levels, pick({ year: 2022 })), "Trained", "Total").total.value, 101);
   }],
   ["never sums percentages", () => {
     const r = row(overview(data, pick()), "Share", "Not disaggregated");
