@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Tests</title>
+<pre id="out">running</pre>
+<script type="module">
+  import { cases } from "./cases.js";
+  let failed = 0;
+  const lines = cases.map(([name, run]) => {
+    try { run(); return `ok    ${name}`; } catch (error) { failed++; return `FAIL  ${name}: ${error.message}`; }
+  });
+  document.getElementById("out").textContent = [...lines, `${cases.length - failed} passed, ${failed} failed`].join("\n");
+</script>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600" role="img" aria-label="IATI Results Lens">
+<title>IATI Results Lens</title>
+<polygon points="260.0,0.0 520.0,150.0 520.0,450.0 260.0,600.0 0.0,450.0 0.0,150.0" fill="#6fd6c9"/>
+<polygon points="260.0,20.8 502.0,160.4 502.0,439.6 260.0,579.2 18.0,439.6 18.0,160.4" fill="#123a52"/>
+<path d="M92 168L260 194L334 176" fill="none" stroke="#ffb84d" stroke-width="3" opacity=".38"/>
+<path d="M128 222L260 227L334 234" fill="none" stroke="#ff7a66" stroke-width="3" opacity=".38"/>
+<path d="M84 262L260 251L334 292" fill="none" stroke="#6fd6c9" stroke-width="3" opacity=".38"/>
+<path d="M150 150L260 184L334 292" fill="none" stroke="#6fd6c9" stroke-width="3" opacity=".38"/>
+<path d="M178 196L260 211L334 176" fill="none" stroke="#ffb84d" stroke-width="3" opacity=".38"/>
+<path d="M112 312L260 281L334 176" fill="none" stroke="#ffb84d" stroke-width="3" opacity=".38"/>
+<path d="M166 274L260 258L334 292" fill="none" stroke="#6fd6c9" stroke-width="3" opacity=".38"/>
+<path d="M186 322L260 287L334 234" fill="none" stroke="#ff7a66" stroke-width="3" opacity=".38"/>
+<path d="M72 212L260 221L334 234" fill="none" stroke="#ff7a66" stroke-width="3" opacity=".38"/>
+<circle cx="92" cy="168" r="10" fill="#ffb84d"/>
+<circle cx="128" cy="222" r="13" fill="#ff7a66"/>
+<circle cx="84" cy="262" r="9" fill="#6fd6c9"/>
+<circle cx="150" cy="150" r="8" fill="#6fd6c9"/>
+<circle cx="178" cy="196" r="10" fill="#ffb84d"/>
+<circle cx="112" cy="312" r="11" fill="#ffb84d"/>
+<circle cx="166" cy="274" r="12" fill="#6fd6c9"/>
+<circle cx="186" cy="322" r="8" fill="#ff7a66"/>
+<circle cx="72" cy="212" r="7" fill="#ff7a66"/>
+<path d="M260 96Q332 234.0 260 372Q188 234.0 260 96Z" fill="#d9f1fb" fill-opacity=".88" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>
+<path d="M254 138Q215 234.0 254 330" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+<rect x="334" y="158" width="132" height="36" rx="5" fill="#ffb84d"/>
+<rect x="334" y="216" width="96" height="36" rx="5" fill="#ff7a66"/>
+<rect x="334" y="274" width="60" height="36" rx="5" fill="#6fd6c9"/>
+<text x="260" y="450" font-family="Segoe UI, Open Sans, Helvetica Neue, Arial, sans-serif" text-anchor="middle" fill="#fff" font-size="80" font-weight="700" textLength="146" lengthAdjust="spacingAndGlyphs">IATI</text>
+<text x="260" y="502" font-family="Segoe UI, Open Sans, Helvetica Neue, Arial, sans-serif" text-anchor="middle" fill="#fff" font-size="46" font-weight="600" textLength="262" lengthAdjust="spacingAndGlyphs">Results Lens</text>
+</svg>

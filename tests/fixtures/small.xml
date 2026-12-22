@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<iati-activities version="2.03" generated-datetime="2026-01-02T03:04:05">
+<iati-activity hierarchy="1"><iati-identifier>PROG</iati-identifier><title><narrative xml:lang="nl">Programma</narrative><narrative xml:lang="EN">Programme</narrative></title></iati-activity>
+<iati-activity hierarchy="1"><iati-identifier>PROG2</iati-identifier><title><narrative>Second</narrative></title></iati-activity>
+<iati-activity hierarchy="2"><iati-identifier>P1</iati-identifier><title><narrative>Project one</narrative></title>
+  <related-activity type="1" ref="PROG"/><related-activity type="1" ref="PROG2"/>
+  <result type="1" aggregation-status="1"><title><narrative>R</narrative></title>
+    <indicator measure="1"><title><narrative>People trained - female</narrative></title>
+      <period><period-start iso-date="2023-07-01"/><period-end iso-date="2024-06-30"/><target value="10"/><actual value="4"><comment><narrative>cumulatief 4</narrative></comment></actual></period>
+      <period><period-start iso-date="2024-07-01"/><period-end iso-date="2204-06-30"/><actual value="5"/></period>
+    </indicator>
+    <indicator measure="1"><title><narrative>Finance - Non - Dutch Company</narrative></title>
+      <period><period-start iso-date="2024-01-01"/><period-end iso-date="2024-12-31"/><target value=""/><actual value=""/></period>
+      <period><period-start iso-date="2024-01-01"/><period-end iso-date="2024-12-31"/><actual value="n/a"/></period>
+    </indicator>
+    <indicator measure="1"><title><narrative>Trees - Oak</narrative></title></indicator>
+  </result>
+</iati-activity>
+<iati-activity hierarchy="3"><iati-identifier>SUB</iati-identifier><title><narrative>Sub project</narrative></title>
+  <related-activity type="1" ref="P1"/>
+  <result type="2" aggregation-status="0"><title><narrative>R</narrative></title>
+    <indicator measure="1"><title><narrative>People reached</narrative></title>
+      <period><period-start iso-date="2024-01-01"/><period-end iso-date="2024-12-31"/>
+        <actual value="7"/>
+        <actual value="3"><dimension name="sex" value="female"/><dimension name="age" value="youth"/></actual>
+        <target value="9"><dimension name="age" value="youth"/><dimension name="sex" value="female"/></target>
+      </period>
+    </indicator>
+  </result>
+</iati-activity>
+<iati-activity hierarchy="2"><iati-identifier>LONE</iati-identifier><title><narrative>Alone</narrative></title>
+  <related-activity type="1" ref="NOT-IN-FILE"/>
+  <result type="1"><title><narrative>R</narrative></title>
+    <indicator measure="1"><title><narrative>People trained - Female</narrative></title>
+      <period><period-start iso-date="2024-01-01"/><period-end iso-date="2024-12-31"/><actual value="1.5"/></period>
+    </indicator>
+  </result>
+</iati-activity>
+</iati-activities>

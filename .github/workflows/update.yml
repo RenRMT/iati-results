@@ -1,0 +1,66 @@
+name: Update and publish
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test
+        run: |
+          python -m unittest discover -s tests
+          node --test tests/js/cases.test.mjs
+
+      # A push publishes the data in the repository. The daily and manual runs refresh it first.
+      # If the download fails, the run stops here and the published site stays as it was.
+      - name: Refresh data
+        if: github.event_name != 'push'
+        run: python scripts/build_data.py
+      - name: Save data if the content changed
+        if: github.event_name != 'push'
+        run: |
+          file=site/data/results.json
+          hash() { grep -m1 '"contentHash"'; }
+          if [ "$(git show HEAD:$file 2>/dev/null | hash)" = "$(hash < $file)" ]; then
+            echo "No changes in the results"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add $file
+            git commit -m "Update IATI results"
+            git push
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

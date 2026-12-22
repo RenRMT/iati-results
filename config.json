@@ -1,0 +1,61 @@
+{
+  "organisation": "Netherlands Enterprise Agency (RVO)",
+  "sourceUrl": "https://projects.rvo.nl/opendata/iati.xml",
+  "language": "en",
+  "programmeHierarchy": "1",
+  "respectAggregationStatus": true,
+  "maxYearsAhead": 10,
+  "disaggregation": {
+    "Total": {
+      "Total": ["total"]
+    },
+    "Sex": {
+      "Female": ["female"],
+      "Male": ["male"],
+      "Gender unspecified": ["gender unspecified"],
+      "Unknown": ["unknown"]
+    },
+    "Age": {
+      "Youth": ["youth"],
+      "Youth (under 36)": ["youth (under 36)"],
+      "Youth (under 35 years)": ["youth (under 35 years)"],
+      "Youth (18-35 years)": ["youth (18-35 years)"],
+      "Youth (15-24 years)": ["youth (15-24 years)"],
+      "Local young entrepreneurs (under 35 years)": ["local young entrepreneurs (under 35 years)"]
+    },
+    "Origin": {
+      "Local": ["local"],
+      "Dutch": ["dutch"],
+      "Local companies": ["local companies"],
+      "Dutch companies": ["dutch companies", "dutch company"],
+      "Non-Dutch companies": ["non-dutch company", "non - dutch company"],
+      "Beninese companies": ["beninese companies"],
+      "Other companies": ["other companies"]
+    },
+    "Organisation type": {
+      "Local private parties": ["local private parties"],
+      "Dutch private parties": ["dutch private parties"],
+      "Local public parties": ["local public parties"],
+      "Dutch public parties": ["dutch public parties"],
+      "Local NGOs": ["local ngos"],
+      "Dutch NGOs": ["dutch ngos"],
+      "Farmer/workers/entrepreneurs/traders organisations": ["farmer/workers/entrepreneurs/traders organisations"],
+      "Government": ["government"],
+      "Semi-government": ["semi-government"]
+    },
+    "Energy type": {
+      "Renewable electricity": ["renewable electricity"],
+      "Modern cooking energy services": ["modern cooking energy services"]
+    },
+    "Land type": {
+      "Farmland": ["farmland"],
+      "Desert": ["desert"],
+      "Water": ["water"]
+    },
+    "Other": {
+      "Green": ["green"],
+      "Outgrowers": ["outgrowers"],
+      "Other": ["other"]
+    }
+  }
+}

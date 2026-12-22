@@ -1,0 +1,80 @@
+:root {
+  --ink: #1c2733; --muted: #56636f; --line: #d5dce2; --soft: #f3f6f8; --paper: #fff; --accent: #14557b;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --ink: #e6ebef; --muted: #a3b0bb; --line: #394651; --soft: #202a33; --paper: #161e25; --accent: #8cc7ea; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.5 system-ui, "Segoe UI", sans-serif; }
+header, #filters, main { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+header { padding-top: 28px; padding-bottom: 20px; display: flex; gap: 20px; align-items: center; }
+header img { flex: none; }
+h1 { font-size: 1.7rem; line-height: 1.2; margin: 0; }
+h2 { font-size: 1.35rem; margin: 0; }
+h3 { font-size: 1.1rem; margin: 28px 0 8px; }
+header p { color: var(--muted); margin: 6px 0 0; }
+a { color: var(--accent); }
+[hidden] { display: none !important; }
+
+#filters { display: grid; grid-template-columns: 2fr 2fr 1fr 1fr; gap: 16px; align-items: start; }
+#filters label, #filters legend, .label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 4px; padding: 0; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+select, input[type=search], button, summary.picker {
+  font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--muted); border-radius: 4px; padding: 7px 10px;
+}
+select, input[type=search] { width: 100%; }
+button { cursor: pointer; }
+button:hover, summary.picker:hover { background: var(--soft); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.view { grid-column: 1 / -1; }
+.view label { display: inline-block !important; font-weight: 400 !important; margin-right: 24px !important; }
+
+details.projects { position: relative; }
+summary.picker { cursor: pointer; }
+.panel { position: absolute; z-index: 5; left: 0; right: 0; min-width: 300px; margin-top: 4px; padding: 12px;
+  background: var(--paper); border: 1px solid var(--muted); border-radius: 4px; box-shadow: 0 6px 20px rgb(0 0 0 / .18); }
+.panel .buttons { display: flex; gap: 8px; margin: 8px 0; }
+.list { max-height: 320px; overflow: auto; }
+#filters .list label { display: flex; gap: 8px; font-weight: 400; padding: 4px 0; margin: 0; }
+.list small { color: var(--muted); display: block; }
+
+main { padding-top: 24px; padding-bottom: 48px; }
+.head { display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; align-items: end;
+  border-top: 1px solid var(--line); padding-top: 20px; }
+.head p { margin: 2px 0 0; color: var(--muted); }
+.actions { display: flex; gap: 8px; }
+.note { color: var(--muted); max-width: 80ch; font-size: .92rem; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .94rem; }
+th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+thead th { font-size: .85rem; color: var(--muted); border-bottom: 2px solid var(--muted); white-space: nowrap; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.indicator > th { background: var(--soft); font-weight: 600; }
+tr.indicator .line { display: flex; gap: 16px; justify-content: space-between; align-items: start; }
+tr.indicator button { flex: none; font-size: .85rem; padding: 2px 8px; font-weight: 400; }
+tr.data > :first-child { padding-left: 24px; font-weight: 400; }
+.missing, .side { color: var(--muted); font-size: .85rem; }
+.side { display: block; }
+.detail > td { padding: 0 0 16px 24px; }
+.detail table { font-size: .88rem; }
+.detail .comment { min-width: 240px; white-space: pre-line; }
+
+#notes { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 20px; }
+#notes ul { padding-left: 20px; max-width: 85ch; }
+#notes h3 { margin-top: 16px; }
+
+@media (max-width: 800px) {
+  header, #filters, main { padding-left: 16px; padding-right: 16px; }
+  header img { width: 69px; height: 80px; }
+  #filters { grid-template-columns: 1fr 1fr; }
+  #filters > .wide { grid-column: 1 / -1; }
+  .view label { display: block !important; }
+}
+@media print {
+  #filters, .actions, tr.indicator button { display: none !important; }
+  body { font-size: 11px; }
+  .scroll { overflow: visible; }
+  tr { break-inside: avoid; }
+}
